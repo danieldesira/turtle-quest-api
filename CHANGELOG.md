@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1b - 24/12/2026 22:40 UTC+1
+
+- Internal change: Deleted `postinstall` script fixing deployment error following Prisma 8 upgrade
+
 ## 0.5.0b - 24/12/2026 22:30 UTC+1
 
 - Internal changes:
