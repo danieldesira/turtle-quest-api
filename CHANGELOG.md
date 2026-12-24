@@ -3,7 +3,7 @@
 ## 0.5.0b -
 
 - Internal changes:
-  - Update Prisma to 7.6.0
+  - Update Prisma to 8.0.1
   - Update Vercel CLI to 50.40.0
   - Update Jose to 6.2.2
   - Update Hono to 4.12.11
