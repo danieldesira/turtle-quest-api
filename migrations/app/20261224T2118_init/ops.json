@@ -1,0 +1,341 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.OutcomeType",
+    "label": "Create enum type \"OutcomeType\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "OutcomeType"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"OutcomeType\"",
+        "sql": "CREATE TYPE \"public\".\"OutcomeType\" AS ENUM ('WIN', 'LOSS')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.players",
+    "label": "Create table \"players\"",
+    "summary": "Creates table \"players\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "players"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"players\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"players\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"players\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"players\"",
+        "sql": "CREATE TABLE \"public\".\"players\" (\n  \"created_at\" timestamp(6) NOT NULL,\n  \"date_of_birth\" date,\n  \"email\" character varying NOT NULL,\n  \"guid\" uuid NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"last_game\" jsonb,\n  \"last_game_saved_on\" timestamp(6),\n  \"last_login_at\" timestamp(6),\n  \"name\" character varying(128),\n  \"profile_pic_r2_key\" character varying,\n  \"settings\" json,\n  CONSTRAINT \"player_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"players\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"players\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"players\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.players_sso_providers",
+    "label": "Create table \"players_sso_providers\"",
+    "summary": "Creates table \"players_sso_providers\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "players_sso_providers"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"players_sso_providers\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"players_sso_providers\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"players_sso_providers\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"players_sso_providers\"",
+        "sql": "CREATE TABLE \"public\".\"players_sso_providers\" (\n  \"external_id\" character varying NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"player_id\" int4 NOT NULL,\n  \"sso_provider\" character varying NOT NULL,\n  CONSTRAINT \"players_sso_provider_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"players_sso_providers\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"players_sso_providers\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"players_sso_providers\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.scores",
+    "label": "Create table \"scores\"",
+    "summary": "Creates table \"scores\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "scores"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"scores\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"scores\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"scores\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"scores\"",
+        "sql": "CREATE TABLE \"public\".\"scores\" (\n  \"created_at\" timestamp(6) NOT NULL,\n  \"duration\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"level\" int2 NOT NULL,\n  \"outcome\" \"OutcomeType\" NOT NULL,\n  \"player_id\" int4 NOT NULL,\n  \"points\" int4 NOT NULL,\n  \"resets_used\" int4 NOT NULL,\n  CONSTRAINT \"score_pk\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"scores\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"scores\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"scores\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.players.player_unique",
+    "label": "Create index \"player_unique\" on \"players\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "player_unique",
+        "table": "players"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"player_unique\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"player_unique\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"player_unique\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"player_unique\"",
+        "sql": "CREATE UNIQUE INDEX \"player_unique\" ON \"public\".\"players\" (\"email\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"player_unique\" exists on \"players\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"player_unique\"",
+          "i",
+          "I",
+          "\"public\".\"players\"",
+          "btree",
+          "[\"email\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.players_sso_providers.players_sso_providers_fk",
+    "label": "Add foreign key \"players_sso_providers_fk\" on \"players_sso_providers\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "players_sso_providers_fk",
+        "table": "players_sso_providers"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"players_sso_providers_fk\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "players_sso_providers_fk",
+          "public",
+          "\"public\".\"players_sso_providers\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"players_sso_providers_fk\" on \"players_sso_providers\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"players_sso_providers_fk\"",
+        "sql": "ALTER TABLE \"public\".\"players_sso_providers\"\nADD CONSTRAINT \"players_sso_providers_fk\"\nFOREIGN KEY (\"player_id\")\nREFERENCES \"public\".\"players\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"players_sso_providers_fk\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "players_sso_providers_fk",
+          "public",
+          "\"public\".\"players_sso_providers\"",
+          "f",
+          "[\"player_id\"]",
+          "\"public\".\"players\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.scores.score_player_fk",
+    "label": "Add foreign key \"score_player_fk\" on \"scores\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "score_player_fk",
+        "table": "scores"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"score_player_fk\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "score_player_fk",
+          "public",
+          "\"public\".\"scores\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"score_player_fk\" on \"scores\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"score_player_fk\"",
+        "sql": "ALTER TABLE \"public\".\"scores\"\nADD CONSTRAINT \"score_player_fk\"\nFOREIGN KEY (\"player_id\")\nREFERENCES \"public\".\"players\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"score_player_fk\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "score_player_fk",
+          "public",
+          "\"public\".\"scores\"",
+          "f",
+          "[\"player_id\"]",
+          "\"public\".\"players\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

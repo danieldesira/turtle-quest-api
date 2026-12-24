@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0b -
+## 0.5.0b - 24/12/2026 22:30 UTC+1
 
 - Internal changes:
   - Update Prisma to 8.0.1
