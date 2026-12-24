@@ -9,7 +9,6 @@
   "scripts": {
     "start": "vercel dev",
     "deploy": "vercel",
-    "postinstall": "prisma7 generate",
     "lint": "eslint .",
     "format": "prettier . --write",
     "test": "vitest run api/index.test.ts",
