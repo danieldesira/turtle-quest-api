@@ -4,7 +4,7 @@ import {
   loginSchema,
   playerUpdateSchema,
   pointInsertSchema,
-} from "./validation";
+} from "./validation.js";
 import { Prisma, PrismaClient } from "@prisma/client";
 
 export type SaveScorePayload = z.infer<typeof pointInsertSchema>;

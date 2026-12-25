@@ -3,19 +3,18 @@ import crypto from "crypto"
 
 config({ path: ".env.test" });
 
-const { default: prisma } = await import("./prismaInstance.js");
+const { db } = await import("../src/prisma/db.js");
 
 const playerId = 1;
 
-const testPlayer = await prisma.players.findUnique({ where: { id: playerId } });
+const testPlayer = await db.orm.public.players.where({ id: playerId }).first();
 if (!testPlayer) {
-  await prisma.players.create({
-    data: {
-      id: playerId,guid:crypto.randomUUID().toString(),
-      email: "test@example.com",
-      name: "Test Player",
-      created_at: new Date(),
-    },
+  await db.orm.public.players.create({
+    id: playerId,
+    guid: crypto.randomUUID().toString(),
+    email: "test@example.com",
+    name: "Test Player",
+    created_at: new Date(),
   });
 }
 

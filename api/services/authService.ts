@@ -1,4 +1,3 @@
-import prisma from "../prismaInstance.js";
 import { players } from "@prisma/client";
 import { uploadToR2 } from "./r2.js";
 import { updatePlayerProfilePic } from "./playerService.js";
@@ -59,10 +58,11 @@ interface CheckAndRegisterPlayerGoogleResult {
 const checkAndRegisterPlayerGoogle = async (
   user: GoogleUserPayload,
 ): Promise<CheckAndRegisterPlayerGoogleResult> => {
-  const player = await fetchPlayer(prisma, user.sub, "google");
+  const { db } = await import("../../src/prisma/db.ts");
+  const player = await fetchPlayer(user.sub, "google");
 
   if (!player) {
-    const newPlayer = await prisma.$transaction(async (tx) => {
+    const newPlayer = await db.$transaction(async (tx) => {
       const newPlayer = await createNewPlayer(tx, {
         externalId: user.sub,
         ssoProvider: "google",
@@ -82,7 +82,7 @@ const checkAndRegisterPlayerGoogle = async (
 
     return { player: newPlayer, isNewPlayer: true };
   } else {
-    await updateLastLogin(prisma, player.id);
+    await updateLastLogin(player.id);
     return { player, isNewPlayer: false };
   }
 };
@@ -227,7 +227,7 @@ const validateMicrosoftPayload = (
 const checkAndRegisterPlayerMicrosoft = async (
   user: MicrosoftUserPayload,
 ): Promise<CheckAndRegisterPlayerGoogleResult> => {
-  const player = await fetchPlayer(prisma, user.sub, "microsoft");
+  const player = await fetchPlayer(user.sub, "microsoft");
 
   if (!player) {
     const newPlayer = await prisma.$transaction(async (tx) => {
@@ -242,7 +242,7 @@ const checkAndRegisterPlayerMicrosoft = async (
 
     return { player: newPlayer, isNewPlayer: true };
   } else {
-    await updateLastLogin(prisma, player.id);
+    await updateLastLogin(player.id);
     return { player, isNewPlayer: false };
   }
 };
@@ -276,7 +276,7 @@ const fetchFacebookUser = async (
 const checkAndRegisterPlayerFacebook = async (
   user: FacebookUserPayload,
 ): Promise<CheckAndRegisterPlayerGoogleResult> => {
-  const player = await fetchPlayer(prisma, user.id, "facebook");
+  const player = await fetchPlayer(user.id, "facebook");
 
   if (!player) {
     const newPlayer = await prisma.$transaction(async (tx) => {
@@ -301,7 +301,7 @@ const checkAndRegisterPlayerFacebook = async (
 
     return { player: newPlayer, isNewPlayer: true };
   } else {
-    await updateLastLogin(prisma, player.id);
+    await updateLastLogin(player.id);
     return { player, isNewPlayer: false };
   }
 };

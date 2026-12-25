@@ -1,4 +1,3 @@
-import prisma from "../prismaInstance.js";
 import { SaveScorePayload, ScoresQueryOptions } from "../types.js";
 import { getR2Url } from "./r2.js";
 import {
@@ -26,7 +25,7 @@ export const saveScore = async (
   );
 
 export const getHighScores = async () => {
-  const res = await fetchTop10Scores(prisma);
+  const res = await fetchTop10Scores();
   const r2Keys = res
     .map((s) => s.players?.profile_pic_r2_key)
     .filter((key) => typeof key === "string");
@@ -42,7 +41,7 @@ export const getHighScores = async () => {
 };
 
 export const getPersonalBest = async (playerId: number) => {
-  const res = await fetchBestScoreByPlayerId(prisma, playerId);
+  const res = await fetchBestScoreByPlayerId(playerId);
   if (res) {
     const { points, level, duration, outcome } = res;
     return { points, level, duration, outcome };
@@ -62,12 +61,12 @@ const createProfilePicUrlMap = async (r2Keys: string[]) => {
 };
 
 export const getScores = async (options: ScoresQueryOptions) => {
-  const res = await fetchScores(prisma, options);
+  const res = await fetchScores(options);
   const r2Keys = res
     .map((s) => s.profile_pic_r2_key)
     .filter((key) => typeof key === "string");
   const profilePicUrlMap = await createProfilePicUrlMap(r2Keys);
-  const count = await countScores(prisma, options.outcome, options.juniorsOnly);
+  const count = await countScores(options.outcome, options.juniorsOnly);
 
   return {
     scores: res.map((score) => ({

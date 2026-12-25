@@ -1,8 +1,9 @@
 # Changelog
 
-## 0.5.2b - 24/12/2026 
+## 0.6.0b - 
 
 - Internal: Updated Vercel CLI to 69.10.0
+- 
 
 ## 0.5.1b - 24/12/2026 22:40 UTC+1
 

@@ -1,5 +1,9 @@
 import { Prisma } from "@prisma/client";
-import { DbClient, UpdateLastGamePayload, UpdatePlayerPayload } from "../types";
+import {
+  DbClient,
+  UpdateLastGamePayload,
+  UpdatePlayerPayload,
+} from "../types.js";
 
 export const updatePlayerEntry = async (
   dbClient: DbClient,
@@ -65,20 +69,15 @@ export const updateProfilePicKey = async (
     data: { profile_pic_r2_key: profilePicKey },
   });
 
-export const fetchPlayer = async (
-  dbClient: DbClient,
-  externalId: string,
-  ssoService: string,
-) => {
-  const res = await dbClient.players_sso_providers.findFirst({
-    where: {
+export const fetchPlayer = async (externalId: string, ssoService: string) => {
+  const { db } = await import("../../src/prisma/db.js");
+  const res = await db.orm.public.players_sso_providers
+    .where({
       external_id: externalId,
       sso_provider: ssoService,
-    },
-    select: {
-      players: true,
-    },
-  });
+    })
+    .include("players")
+    .first();
   return res?.players;
 };
 
@@ -90,31 +89,28 @@ type NewPlayerOptions = {
 };
 
 export const createNewPlayer = async (
-  dbClient: DbClient,
   { externalId, ssoProvider, email, name }: NewPlayerOptions,
 ) => {
-  const player = await dbClient.players.create({
-    data: {
-      email,
-      name,
-      last_login_at: new Date(),
-      created_at: new Date(),
-      date_of_birth: null,
-      settings: { controlPosition: "Right", audioVolume: 0.5 },
-    },
+  const { db } = await import("../../src/prisma/db.js");
+  const player = await db.orm.public.players.create({
+    email,
+    name,
+    last_login_at: new Date(),
+    created_at: new Date(),
+    date_of_birth: null,
+    settings: { controlPosition: "Right", audioVolume: 0.5 },
   });
-  await dbClient.players_sso_providers.create({
-    data: {
-      player_id: player.id,
-      external_id: externalId,
-      sso_provider: ssoProvider,
-    },
+  await db.orm.public.players_sso_providers.create({
+    player_id: player.id,
+    external_id: externalId,
+    sso_provider: ssoProvider,
   });
   return player;
 };
 
-export const updateLastLogin = async (dbClient: DbClient, playerId: number) =>
-  await dbClient.players.update({
-    where: { id: playerId },
-    data: { last_login_at: new Date() },
+export const updateLastLogin = async (playerId: number) => {
+  const { db } = await import("../../src/prisma/db.js");
+  await db.orm.public.players.where({ id: playerId }).updateFirst({
+    last_login_at: new Date(),
   });
+};
